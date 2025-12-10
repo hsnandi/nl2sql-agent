@@ -85,3 +85,34 @@ http://127.0.0.1:8000/docs
 
 3. The people table will update dynamically.
 
+## How a Query is Processed
+
+The system allows users to type natural language commands (e.g., “show all people”, “update age of Harish to 25”) and automatically executes them on the people table. Here's a high-level flow:
+
+1. User Input
+The user types a query in plain English into the frontend input box or via the API endpoint /query.
+Example:
+
+```text
+"Show all people"
+```
+
+2. LLM Interpretation
+The backend sends this query to an integrated LLM (Gemini or a smaller model) which converts the English query into a structured SQL command.
+
+```text
+SELECT * FROM people;
+```
+
+3. SQL Execution
+- SELECT queries fetch the matching records
+-INSERT adds new records
+- UPDATE modifies existing records
+- DELETE removes matching records
+After execution, the backend updates the in-memory state of the table.
+
+4. Response to User
+The system returns a structured JSON object containing:
+- Original English query
+- Generated SQL command
+- Result (data or confirmation/error messages)
