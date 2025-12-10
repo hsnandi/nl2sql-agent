@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NL2SQL Agent</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f0f2f5;
+        margin: 40px;
+    }
+    h1 {
+        text-align: center;
+        color: #333;
+    }
+    .input-container {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    #queryInput {
+        width: 60%;
+        padding: 12px 15px;
+        font-size: 16px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        outline: none;
+        transition: all 0.2s;
+    }
+    #queryInput:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 8px rgba(0,123,255,0.3);
+    }
+    #submitBtn {
+        padding: 12px 25px;
+        font-size: 16px;
+        margin-left: 10px;
+        border: none;
+        border-radius: 6px;
+        background-color: #007bff;
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    #submitBtn:hover {
+        background-color: #0056b3;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background-color: white;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    th, td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+    }
+    th {
+        background-color: #007bff;
+        color: white;
+    }
+    tr:hover {
+        background-color: #f1f1f1;
+    }
+    #responseContainer {
+        max-width: 1000px;
+        margin: auto;
+    }
+</style>
+</head>
+<body>
+<h1>NL2SQL Agent</h1>
+<div class="input-container">
+    <input type="text" id="queryInput" placeholder="Type your query here..." />
+    <button id="submitBtn" onclick="sendQuery()">Submit</button>
+</div>
+
+<div id="responseContainer">
+    <table id="resultTable">
+        <thead>
+            <tr id="tableHeader"></tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</div>
+
+<script>
+async function sendQuery() {
+    const query = document.getElementById('queryInput').value;
+    if (!query) return alert("Please enter a query.");
+
+    try {
+        const res = await fetch('http://127.0.0.1:8000/query', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query })
+        });
+
+        const data = await res.json();
+
+        const tableHeader = document.getElementById('tableHeader');
+        const tableBody = document.getElementById('tableBody');
+
+        // Clear previous table
+        tableHeader.innerHTML = "";
+        tableBody.innerHTML = "";
+
+        // Show message if no results
+        if (!data.result || data.result.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="10" style="text-align:center">No results found</td></tr>`;
+            return;
+        }
+
+        // Create table header dynamically from keys
+        const keys = Object.keys(data.result[0]);
+        keys.forEach(key => {
+            const th = document.createElement('th');
+            th.textContent = key.toUpperCase();
+            tableHeader.appendChild(th);
+        });
+
+        // Fill table rows
+        data.result.forEach(row => {
+            const tr = document.createElement('tr');
+            keys.forEach(key => {
+                const td = document.createElement('td');
+                td.textContent = row[key];
+                tr.appendChild(td);
+            });
+            tableBody.appendChild(tr);
+        });
+
+    } catch (err) {
+        console.error(err);
+        alert("Error connecting to backend. Make sure FastAPI server is running.");
+    }
+}
+</script>
+</body>
+</html>
